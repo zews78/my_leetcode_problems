@@ -11,50 +11,43 @@
  */
 class Solution {
 public:
-    vector<int> next_greater_ele;
-    void cal_next_greater_ele(vector<int>& preorder){
-        int n= preorder.size();
-        stack<pair<int, int>> st;
-        st.push({INT_MAX, n});
+    int BSMid(vector<int>& preorder, int st, int end){
 
-        for(int i=n-1; i>=0; i--){
-            int curr = preorder[i];
-            while(!st.empty() && st.top().first<curr){
-                st.pop();
-            }
-            next_greater_ele[i] = st.top().second;
-            st.push({curr, i});
-        }
-    }
-    TreeNode* bstFromPreorder(vector<int>& preorder) {
-        int st = 0;
-        int end = preorder.size()-1;
-        next_greater_ele.resize(preorder.size());
-        cal_next_greater_ele(preorder);
-        return solve(st, end, preorder);
-    }
-    // int getNGE(int st, int end, vector<int> &preorder){
-    //     int val = preorder[st];
-    //     st++;
-    //     while(st<=end && val>preorder[st]){
-    //         st++;
-    //     }
-
-    //     return st;
-    // }
-    TreeNode* solve(int st, int end, vector<int>& preorder){
-        if(st>end){
-            return nullptr;
-        }
         int val = preorder[st];
-        TreeNode* node = new TreeNode(val);
+        int lo = st+1;
+        int hi = end;
 
-        int nge = next_greater_ele[st];
-        // cout<<nge<<endl;
+        int ans = end+1;
 
-        node->left = solve(st+1, nge-1, preorder);
-        node->right = solve(nge, end, preorder);
+        while(lo<=hi){
+            int mid = lo+(hi-lo)/2;
 
-        return node;
+            if(preorder[mid]<val){
+                lo = mid+1;
+            }
+            else{
+                ans = mid;
+                hi = mid-1;
+            }
+        }
+
+        return ans;
+    }
+
+    TreeNode* solve(vector<int>& preorder, int st, int end){
+        if(st>end) return nullptr;
+
+        int mid = BSMid(preorder, st, end);
+
+        TreeNode* root = new TreeNode(preorder[st]);
+        root->left = solve(preorder, st+1, mid-1);
+        root->right = solve(preorder, mid, end);
+
+        return root;
+    }
+
+    TreeNode* bstFromPreorder(vector<int>& preorder) {
+        int n=preorder.size();
+        return solve(preorder, 0, n-1);
     }
 };
